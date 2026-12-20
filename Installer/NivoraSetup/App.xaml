@@ -1,0 +1,398 @@
+<Application x:Class="NivoraSetup.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnMainWindowClose">
+  <Application.Resources>
+    <ResourceDictionary>
+      <!-- ═══════════ Palette (shared with the NIVORA app) ═══════════ -->
+      <Color x:Key="PaperColor">#F8F6F1</Color>
+      <Color x:Key="InkColor">#242326</Color>
+      <Color x:Key="CharcoalColor">#3E3B42</Color>
+      <Color x:Key="MutedColor">#8A858C</Color>
+      <Color x:Key="SakuraColor">#E9A9B8</Color>
+      <Color x:Key="SakuraDeepColor">#C2667D</Color>
+      <Color x:Key="ShuRedColor">#A63B42</Color>
+      <Color x:Key="IndigoColor">#333B54</Color>
+
+      <SolidColorBrush x:Key="PaperBrush" Color="{StaticResource PaperColor}" />
+      <SolidColorBrush x:Key="InkBrush" Color="{StaticResource InkColor}" />
+      <SolidColorBrush x:Key="CharcoalBrush" Color="{StaticResource CharcoalColor}" />
+      <SolidColorBrush x:Key="MutedBrush" Color="{StaticResource MutedColor}" />
+      <SolidColorBrush x:Key="SakuraBrush" Color="{StaticResource SakuraColor}" />
+      <SolidColorBrush x:Key="SakuraDeepBrush" Color="{StaticResource SakuraDeepColor}" />
+      <SolidColorBrush x:Key="ShuRedBrush" Color="{StaticResource ShuRedColor}" />
+      <SolidColorBrush x:Key="HairlineBrush" Color="#1F242326" />
+
+      <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI</FontFamily>
+      <FontFamily x:Key="DisplayFont">Segoe UI Variable Display, Segoe UI</FontFamily>
+      <FontFamily x:Key="JpSerif">Yu Mincho, Yu Gothic UI, Yu Gothic</FontFamily>
+      <FontFamily x:Key="JpSans">Yu Gothic UI, Meiryo UI, Segoe UI</FontFamily>
+      <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas</FontFamily>
+
+      <ExponentialEase x:Key="EaseOut" EasingMode="EaseOut" Exponent="5" />
+      <CubicEase x:Key="SoftEase" EasingMode="EaseInOut" />
+
+      <Style TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+        <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
+      </Style>
+
+      <!-- ═══════════ Primary pill button: shu-red lacquer with light sweep ═══════════ -->
+      <Style x:Key="PrimaryButton" TargetType="Button">
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Height" Value="46" />
+        <Setter Property="Padding" Value="28,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+        <Setter Property="RenderTransform"><Setter.Value><ScaleTransform /></Setter.Value></Setter>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Button">
+              <Grid>
+                <Border x:Name="Glow" CornerRadius="23" Background="#A63B42" Opacity="0.0" Margin="6,10,6,-4">
+                  <Border.Effect><BlurEffect Radius="22" /></Border.Effect>
+                </Border>
+                <Border x:Name="Body" CornerRadius="23" ClipToBounds="True">
+                  <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                      <GradientStop Color="#BE4A53" Offset="0" />
+                      <GradientStop Color="#A63B42" Offset="0.55" />
+                      <GradientStop Color="#8E2F37" Offset="1" />
+                    </LinearGradientBrush>
+                  </Border.Background>
+                  <Grid>
+                    <Border CornerRadius="23,23,0,0" Height="22" VerticalAlignment="Top">
+                      <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                          <GradientStop Color="#2EFFFFFF" Offset="0" />
+                          <GradientStop Color="#00FFFFFF" Offset="1" />
+                        </LinearGradientBrush>
+                      </Border.Background>
+                    </Border>
+                    <Rectangle x:Name="Sweep" Width="70" HorizontalAlignment="Left" Opacity="0.9">
+                      <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                          <GradientStop Color="#00FFFFFF" Offset="0" />
+                          <GradientStop Color="#44FFFFFF" Offset="0.5" />
+                          <GradientStop Color="#00FFFFFF" Offset="1" />
+                        </LinearGradientBrush>
+                      </Rectangle.Fill>
+                      <Rectangle.RenderTransform>
+                        <TransformGroup>
+                          <SkewTransform AngleX="-20" />
+                          <TranslateTransform x:Name="SweepX" X="-120" />
+                        </TransformGroup>
+                      </Rectangle.RenderTransform>
+                    </Rectangle>
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}" />
+                  </Grid>
+                </Border>
+              </Grid>
+              <ControlTemplate.Triggers>
+                <EventTrigger RoutedEvent="MouseEnter">
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="SweepX" Storyboard.TargetProperty="X" From="-120" To="420" Duration="0:0:0.9" EasingFunction="{StaticResource SoftEase}" />
+                      <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="0.55" Duration="0:0:0.3" />
+                      <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" To="1.03" Duration="0:0:0.25" EasingFunction="{StaticResource EaseOut}" />
+                      <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" To="1.03" Duration="0:0:0.25" EasingFunction="{StaticResource EaseOut}" />
+                    </Storyboard>
+                  </BeginStoryboard>
+                </EventTrigger>
+                <EventTrigger RoutedEvent="MouseLeave">
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="0.0" Duration="0:0:0.35" />
+                      <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="0:0:0.3" EasingFunction="{StaticResource EaseOut}" />
+                      <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="0:0:0.3" EasingFunction="{StaticResource EaseOut}" />
+                    </Storyboard>
+                  </BeginStoryboard>
+                </EventTrigger>
+                <EventTrigger RoutedEvent="PreviewMouseLeftButtonDown">
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" To="0.97" Duration="0:0:0.08" />
+                      <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" To="0.97" Duration="0:0:0.08" />
+                    </Storyboard>
+                  </BeginStoryboard>
+                </EventTrigger>
+                <EventTrigger RoutedEvent="PreviewMouseLeftButtonUp">
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" To="1.03" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
+                      <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" To="1.03" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
+                    </Storyboard>
+                  </BeginStoryboard>
+                </EventTrigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter Property="Opacity" Value="0.45" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+      <!-- ═══════════ Ghost button ═══════════ -->
+      <Style x:Key="GhostButton" TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="FontSize" Value="13.5" />
+        <Setter Property="Height" Value="46" />
+        <Setter Property="Padding" Value="22,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Button">
+              <Border x:Name="Body" CornerRadius="23" BorderThickness="1" BorderBrush="#2E242326">
+                <Border.Background>
+                  <SolidColorBrush x:Name="BodyFill" Color="#00242326" />
+                </Border.Background>
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <EventTrigger RoutedEvent="MouseEnter">
+                  <BeginStoryboard><Storyboard>
+                    <ColorAnimation Storyboard.TargetName="BodyFill" Storyboard.TargetProperty="Color" To="#12242326" Duration="0:0:0.2" />
+                  </Storyboard></BeginStoryboard>
+                </EventTrigger>
+                <EventTrigger RoutedEvent="MouseLeave">
+                  <BeginStoryboard><Storyboard>
+                    <ColorAnimation Storyboard.TargetName="BodyFill" Storyboard.TargetProperty="Color" To="#00242326" Duration="0:0:0.3" />
+                  </Storyboard></BeginStoryboard>
+                </EventTrigger>
+                <Trigger Property="IsPressed" Value="True">
+                  <Setter TargetName="Body" Property="BorderBrush" Value="#55242326" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter Property="Opacity" Value="0.4" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+      <!-- ═══════════ Text link ═══════════ -->
+      <Style x:Key="LinkButton" TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource ShuRedBrush}" />
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Button">
+              <StackPanel Background="Transparent">
+                <ContentPresenter />
+                <Rectangle x:Name="Underline" Height="1" Fill="{TemplateBinding Foreground}" RenderTransformOrigin="0,0.5">
+                  <Rectangle.RenderTransform><ScaleTransform x:Name="U" ScaleX="0" /></Rectangle.RenderTransform>
+                </Rectangle>
+              </StackPanel>
+              <ControlTemplate.Triggers>
+                <EventTrigger RoutedEvent="MouseEnter">
+                  <BeginStoryboard><Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="U" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.3" EasingFunction="{StaticResource EaseOut}" />
+                  </Storyboard></BeginStoryboard>
+                </EventTrigger>
+                <EventTrigger RoutedEvent="MouseLeave">
+                  <BeginStoryboard><Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="U" Storyboard.TargetProperty="ScaleX" To="0" Duration="0:0:0.25" />
+                  </Storyboard></BeginStoryboard>
+                </EventTrigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+      <!-- ═══════════ Window caption buttons ═══════════ -->
+      <Style x:Key="CaptionButton" TargetType="Button">
+        <Setter Property="Width" Value="34" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Foreground" Value="{StaticResource CharcoalBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Button">
+              <Border x:Name="Bd" CornerRadius="10" Background="Transparent">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Bd" Property="Background" Value="#14242326" />
+                </Trigger>
+                <MultiTrigger>
+                  <MultiTrigger.Conditions>
+                    <Condition Property="IsMouseOver" Value="True" />
+                    <Condition Property="Tag" Value="close" />
+                  </MultiTrigger.Conditions>
+                  <Setter TargetName="Bd" Property="Background" Value="#A63B42" />
+                  <Setter Property="Foreground" Value="White" />
+                </MultiTrigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+      <!-- ═══════════ Toggle switch (CheckBox) ═══════════ -->
+      <Style x:Key="Toggle" TargetType="CheckBox">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="FontSize" Value="13.5" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="CheckBox">
+              <Grid Background="Transparent" Margin="0,9">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ContentPresenter VerticalAlignment="Center" Margin="0,0,14,0" />
+                <Grid Grid.Column="1" Width="42" Height="24" VerticalAlignment="Center">
+                  <Border x:Name="Track" CornerRadius="12">
+                    <Border.Background>
+                      <SolidColorBrush Color="#DCD7D0" />
+                    </Border.Background>
+                  </Border>
+                  <Border x:Name="TrackOn" CornerRadius="12" Opacity="0">
+                    <Border.Background>
+                      <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#EBA3B5" Offset="0" />
+                        <GradientStop Color="#C2667D" Offset="1" />
+                      </LinearGradientBrush>
+                    </Border.Background>
+                  </Border>
+                  <Ellipse Width="18" Height="18" Fill="White" HorizontalAlignment="Left" Margin="3,0,0,0">
+                    <Ellipse.Effect>
+                      <DropShadowEffect BlurRadius="6" ShadowDepth="1" Opacity="0.25" Color="#242326" />
+                    </Ellipse.Effect>
+                    <Ellipse.RenderTransform>
+                      <TranslateTransform x:Name="Knob" X="0" />
+                    </Ellipse.RenderTransform>
+                  </Ellipse>
+                </Grid>
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                  <Trigger.EnterActions>
+                    <BeginStoryboard><Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="X" To="18" Duration="0:0:0.32" EasingFunction="{StaticResource EaseOut}" />
+                      <DoubleAnimation Storyboard.TargetName="TrackOn" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.25" />
+                    </Storyboard></BeginStoryboard>
+                  </Trigger.EnterActions>
+                  <Trigger.ExitActions>
+                    <BeginStoryboard><Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.32" EasingFunction="{StaticResource EaseOut}" />
+                      <DoubleAnimation Storyboard.TargetName="TrackOn" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.25" />
+                    </Storyboard></BeginStoryboard>
+                  </Trigger.ExitActions>
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Track" Property="Background" Value="#CFC8BF" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+      <!-- ═══════════ Path text box ═══════════ -->
+      <Style x:Key="PathBox" TargetType="TextBox">
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+        <Setter Property="CaretBrush" Value="{StaticResource ShuRedBrush}" />
+        <Setter Property="SelectionBrush" Value="{StaticResource SakuraBrush}" />
+        <Setter Property="Height" Value="42" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="TextBox">
+              <Border x:Name="Bd" CornerRadius="12" Background="#B3FFFFFF" BorderThickness="1" BorderBrush="#24242326" Padding="12,0">
+                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                  <Setter TargetName="Bd" Property="BorderBrush" Value="#C2667D" />
+                  <Setter TargetName="Bd" Property="Background" Value="#F2FFFFFF" />
+                </Trigger>
+                <Trigger Property="IsReadOnly" Value="True">
+                  <Setter TargetName="Bd" Property="Background" Value="#66FFFFFF" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+      <!-- ═══════════ Minimal scrollbar ═══════════ -->
+      <Style TargetType="ScrollBar">
+        <Setter Property="Width" Value="6" />
+        <Setter Property="MinWidth" Value="6" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ScrollBar">
+              <Track x:Name="PART_Track" IsDirectionReversed="True">
+                <Track.Thumb>
+                  <Thumb>
+                    <Thumb.Template>
+                      <ControlTemplate TargetType="Thumb">
+                        <Border CornerRadius="3" Background="#40242326" />
+                      </ControlTemplate>
+                    </Thumb.Template>
+                  </Thumb>
+                </Track.Thumb>
+              </Track>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+      <!-- Small text styles -->
+      <Style x:Key="Eyebrow" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource JpSans}" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource SakuraDeepBrush}" />
+        <Setter Property="Margin" Value="0,0,0,10" />
+      </Style>
+      <Style x:Key="PageTitle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+        <Setter Property="FontSize" Value="29" />
+        <Setter Property="FontWeight" Value="Light" />
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+      </Style>
+      <Style x:Key="Body" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="FontSize" Value="13.5" />
+        <Setter Property="Foreground" Value="{StaticResource CharcoalBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="LineHeight" Value="21" />
+      </Style>
+      <Style x:Key="Hint" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+      </Style>
+
+      <!-- Tiny sakura petal used as list bullet -->
+      <Geometry x:Key="PetalGeo">M0,10 C -3.2,7.2 -6.2,1.2 -5.7,-4.4 C -5.3,-8.3 -2.8,-10.5 -1.2,-9.9 L 0,-8.7 L 1.2,-9.9 C 2.8,-10.5 5.3,-8.3 5.7,-4.4 C 6.2,1.2 3.2,7.2 0,10 Z</Geometry>
+      <LinearGradientBrush x:Key="PetalFill" StartPoint="0.5,1" EndPoint="0.5,0">
+        <GradientStop Color="#D9768F" Offset="0" />
+        <GradientStop Color="#F2B6C4" Offset="1" />
+      </LinearGradientBrush>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

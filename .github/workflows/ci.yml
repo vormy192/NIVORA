@@ -1,0 +1,50 @@
+name: NIVORA CI & Release
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore Nivora.sln
+
+      - name: Build Release
+        run: dotnet build Nivora.sln -c Release --no-restore
+
+      - name: Run Unit Tests
+        run: dotnet test Nivora.sln -c Release --no-build --verbosity normal
+
+      - name: Publish Self-Contained win-x64
+        run: |
+          dotnet publish Nivora.App/Nivora.App.csproj -c Release -r win-x64 --self-contained true -o publish/win-x64
+          Compress-Archive -Path publish/win-x64/* -DestinationPath publish/NIVORA-win-x64.zip -Force
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NIVORA-win-x64
+          path: publish/NIVORA-win-x64.zip
+
+      - name: Build Sakura Installer
+        shell: pwsh
+        run: ./Installer/build.ps1 -Dotnet dotnet
+
+      - name: Upload Installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: NIVORA-Setup
+          path: Installer/dist/*.exe

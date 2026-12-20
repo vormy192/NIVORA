@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    NIVORA Setup — custom animated installer.
+    Targets .NET Framework 4.8 (built into Windows 10 1903+ / 11), so the setup itself needs no runtime.
+    Built twice by build.ps1:
+      1) EmbedPayload=false  -> "Uninstall NIVORA.exe" (no payload => runs in uninstall mode)
+      2) EmbedPayload=true   -> "NIVORA-Setup-x.y.z.exe" (payload.zip embedded)
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <RootNamespace>NivoraSetup</RootNamespace>
+    <AssemblyName>NivoraSetup</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\Assets\nivora.ico</ApplicationIcon>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Version Condition="'$(Version)' == ''">1.0.0</Version>
+    <Company>NIVORA</Company>
+    <Product>NIVORA</Product>
+    <AssemblyTitle>NIVORA Setup</AssemblyTitle>
+    <Description>NIVORA — установщик</Description>
+    <Copyright>© 2026 NIVORA · MIT License</Copyright>
+    <DebugType>none</DebugType>
+    <EmbedPayload Condition="'$(EmbedPayload)' == ''">false</EmbedPayload>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\Nivora.App\Assets\Backgrounds\sakura_kyoto_river.jpg" Link="Assets\sakura_kyoto_river.jpg" />
+    <Resource Include="..\..\Nivora.App\Assets\Backgrounds\kyoto_zen_mist.jpg" Link="Assets\kyoto_zen_mist.jpg" />
+    <Resource Include="..\Assets\nivora-512.png" Link="Assets\nivora-512.png" />
+    <EmbeddedResource Include="..\..\LICENSE" Link="LICENSE.txt" LogicalName="NivoraSetup.LICENSE.txt" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(EmbedPayload)' == 'true'">
+    <EmbeddedResource Include="$(PayloadPath)" LogicalName="NivoraSetup.payload.zip" />
+  </ItemGroup>
+</Project>

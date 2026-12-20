@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RootNamespace>Nivora.App</RootNamespace>
+    <AssemblyName>NIVORA</AssemblyName>
+    <ApplicationIcon>Assets\nivora.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <Company>NIVORA</Company>
+    <Product>NIVORA</Product>
+    <Description>NIVORA — центр мониторинга оборудования и системы Windows</Description>
+    <Copyright>© 2026 NIVORA · MIT License</Copyright>
+    <SatelliteResourceLanguages>en;ru</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- WinForms is used only for the tray icon; keep WPF types unambiguous. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Nivora.Core\Nivora.Core.csproj" />
+    <ProjectReference Include="..\Nivora.Infrastructure\Nivora.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\Backgrounds\*.jpg" />
+    <Resource Include="Assets\nivora-512.png" />
+    <Resource Include="Assets\nivora.ico" />
+  </ItemGroup>
+</Project>

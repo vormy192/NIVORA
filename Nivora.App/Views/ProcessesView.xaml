@@ -1,0 +1,251 @@
+<UserControl x:Class="Nivora.App.Views.ProcessesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:Nivora.App.Views">
+  <UserControl.Resources>
+    <Style x:Key="RightCell" TargetType="TextBlock" BasedOn="{StaticResource CellText}">
+      <Setter Property="TextAlignment" Value="Right" />
+      <Setter Property="Margin" Value="0,0,12,0" />
+    </Style>
+    <Style x:Key="HeatCell" TargetType="TextBlock" BasedOn="{StaticResource RightCell}">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <ContextMenu x:Key="RowMenu" DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
+      <MenuItem Header="Открыть расположение файла" Tag="{StaticResource IconFolder}" Command="{Binding OpenLocationCommand}" />
+      <MenuItem Header="Свойства файла" Tag="{StaticResource IconInfo}" Command="{Binding PropertiesCommand}" />
+      <MenuItem Header="Показать в дереве процессов" Tag="{StaticResource IconTree}" Command="{Binding ShowInTreeCommand}" />
+      <MenuItem Header="Перейти к родительскому" Tag="{StaticResource IconChevronRight}" Command="{Binding SelectParentCommand}" />
+      <Separator />
+      <MenuItem Header="Копировать" Tag="{StaticResource IconCopy}">
+        <MenuItem Header="PID" Command="{Binding CopyCommand}" CommandParameter="pid" />
+        <MenuItem Header="Путь к файлу" Command="{Binding CopyCommand}" CommandParameter="path" />
+        <MenuItem Header="Командную строку" Command="{Binding CopyCommand}" CommandParameter="cmd" />
+        <MenuItem Header="Все сведения" Command="{Binding CopyCommand}" CommandParameter="all" />
+      </MenuItem>
+      <Separator />
+      <MenuItem Header="Снять задачу" Tag="{StaticResource IconStop}" Command="{Binding EndTaskCommand}" Foreground="{StaticResource CriticalBrush}" />
+    </ContextMenu>
+  </UserControl.Resources>
+
+  <Grid Margin="0,0,6,20">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <!-- Toolbar -->
+    <Grid Margin="0,0,0,12">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="300" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBox Style="{StaticResource SearchBox}" Tag="Имя, PID, пользователь или путь" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=150}" />
+      <Border Grid.Column="1" Style="{StaticResource SegmentHost}" Margin="12,0,0,0" VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal">
+          <RadioButton Style="{StaticResource Segment}" Content="Все" IsChecked="{Binding FilterMode, Converter={StaticResource EnumToBool}, ConverterParameter=All}" />
+          <RadioButton Style="{StaticResource Segment}" Content="Мои" IsChecked="{Binding FilterMode, Converter={StaticResource EnumToBool}, ConverterParameter=User}" />
+          <RadioButton Style="{StaticResource Segment}" Content="Системные" IsChecked="{Binding FilterMode, Converter={StaticResource EnumToBool}, ConverterParameter=System}" />
+        </StackPanel>
+      </Border>
+      <StackPanel Grid.Column="3" Orientation="Horizontal">
+        <CheckBox Style="{StaticResource Toggle}" Content="Группировать по приложениям" IsChecked="{Binding GroupByApp}" Margin="0,0,14,0" />
+        <Button Style="{StaticResource IconButton}" Tag="{StaticResource IconRefresh}" Command="{Binding RefreshCommand}" ToolTip="Обновить сейчас" Margin="0,0,8,0" />
+        <Button Style="{StaticResource DangerButton}" Command="{Binding EndTaskCommand}" Content="Снять задачу" />
+      </StackPanel>
+    </Grid>
+
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+
+      <!-- Process table -->
+      <Border Style="{StaticResource Card}" Padding="0" Visibility="{Binding GroupByApp, Converter={StaticResource InvBoolToVis}}">
+        <DataGrid x:Name="Grid" Style="{StaticResource SoftGrid}" ItemsSource="{Binding View}" SelectedItem="{Binding Selected}"
+                  HorizontalScrollBarVisibility="Auto" FrozenColumnCount="1" Tag="{Binding}">
+          <DataGrid.RowStyle>
+            <Style TargetType="DataGridRow" BasedOn="{StaticResource GridRow}">
+              <Setter Property="Tag" Value="{Binding DataContext, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
+              <Setter Property="ContextMenu" Value="{StaticResource RowMenu}" />
+              <Setter Property="ToolTip" Value="{x:Null}" />
+            </Style>
+          </DataGrid.RowStyle>
+          <DataGrid.Columns>
+            <DataGridTemplateColumn Header="Имя" Width="230" SortMemberPath="Name">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                  <StackPanel Orientation="Horizontal" Margin="8,0,0,0">
+                    <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}" />
+                    <Path Data="{StaticResource IconShield}" Stroke="{StaticResource IndigoBrush}" StrokeThickness="1.4" Width="11" Height="11" Stretch="Uniform" Margin="6,0,0,0"
+                          VerticalAlignment="Center" Visibility="{Binding IsProtected, Converter={StaticResource BoolToVis}}" ToolTip="Критический системный процесс — завершение заблокировано" />
+                  </StackPanel>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="70" ElementStyle="{StaticResource RightCell}" />
+            <DataGridTemplateColumn Header="Состояние" Width="120" SortMemberPath="Status">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Status}" VerticalAlignment="Center">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{StaticResource CharcoalBrush}" />
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding IsHung}" Value="True"><Setter Property="Foreground" Value="{StaticResource CriticalBrush}" /></DataTrigger>
+                          <DataTrigger Binding="{Binding IsSuspended}" Value="True"><Setter Property="Foreground" Value="{StaticResource WarningBrush}" /></DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTextColumn Header="ЦП" Binding="{Binding CpuText}" SortMemberPath="Cpu" Width="70" ElementStyle="{StaticResource HeatCell}" />
+            <DataGridTextColumn Header="Память" Binding="{Binding MemoryText}" SortMemberPath="Memory" Width="90" ElementStyle="{StaticResource HeatCell}" />
+            <DataGridTextColumn Header="GPU" Binding="{Binding GpuText}" SortMemberPath="Gpu" Width="76" ElementStyle="{StaticResource RightCell}" />
+            <DataGridTextColumn Header="Видеопамять" Binding="{Binding GpuMemoryText}" SortMemberPath="GpuMemory" Width="100" ElementStyle="{StaticResource RightCell}" />
+            <DataGridTextColumn Header="Чтение" Binding="{Binding DiskReadText}" SortMemberPath="DiskRead" Width="90" ElementStyle="{StaticResource RightCell}" />
+            <DataGridTextColumn Header="Запись" Binding="{Binding DiskWriteText}" SortMemberPath="DiskWrite" Width="90" ElementStyle="{StaticResource RightCell}" />
+            <DataGridTextColumn Header="Подкл." Binding="{Binding Connections}" Width="64" ElementStyle="{StaticResource RightCell}" />
+            <DataGridTextColumn Header="Пользователь" Binding="{Binding User}" Width="130" />
+            <DataGridTextColumn Header="Время ЦП" Binding="{Binding CpuTimeText}" SortMemberPath="CpuTime" Width="90" ElementStyle="{StaticResource RightCell}" />
+            <DataGridTextColumn Header="Рабочий набор" Binding="{Binding WorkingSetText}" SortMemberPath="WorkingSet" Width="110" ElementStyle="{StaticResource RightCell}" />
+            <DataGridTextColumn Header="Выделено" Binding="{Binding CommitText}" SortMemberPath="Commit" Width="96" ElementStyle="{StaticResource RightCell}" />
+            <DataGridTextColumn Header="Потоки" Binding="{Binding Threads}" Width="70" ElementStyle="{StaticResource RightCell}" />
+            <DataGridTextColumn Header="Дескр." Binding="{Binding Handles}" Width="70" ElementStyle="{StaticResource RightCell}" />
+            <DataGridTextColumn Header="PPID" Binding="{Binding ParentPid}" Width="70" ElementStyle="{StaticResource RightCell}" />
+            <DataGridTextColumn Header="Запущен" Binding="{Binding StartText}" SortMemberPath="StartTime" Width="118" />
+            <DataGridTextColumn Header="Арх." Binding="{Binding Arch}" Width="60" />
+            <DataGridTextColumn Header="Путь" Binding="{Binding Path}" Width="320" />
+            <DataGridTextColumn Header="Командная строка" Binding="{Binding CommandLine}" Width="420" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </Border>
+
+      <!-- Grouped by application -->
+      <Border Style="{StaticResource Card}" Padding="0" Visibility="{Binding GroupByApp, Converter={StaticResource BoolToVis}}">
+        <DataGrid Style="{StaticResource SoftGrid}" ItemsSource="{Binding GroupView}">
+          <DataGrid.Columns>
+            <DataGridTemplateColumn Header="Приложение" Width="2*" SortMemberPath="Name">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                  <StackPanel Orientation="Horizontal" Margin="8,0,0,0">
+                    <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                    <Border Background="{StaticResource SubtleFillBrush}" CornerRadius="8" Padding="7,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Count}" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                    </Border>
+                  </StackPanel>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTextColumn Header="ЦП" Binding="{Binding CpuText}" SortMemberPath="Cpu" Width="90" ElementStyle="{StaticResource HeatCell}" />
+            <DataGridTextColumn Header="Память" Binding="{Binding MemoryText}" SortMemberPath="Memory" Width="110" ElementStyle="{StaticResource HeatCell}" />
+            <DataGridTextColumn Header="GPU" Binding="{Binding GpuText}" SortMemberPath="Gpu" Width="80" ElementStyle="{StaticResource RightCell}" />
+            <DataGridTextColumn Header="Диск" Binding="{Binding IoText}" SortMemberPath="Io" Width="110" ElementStyle="{StaticResource RightCell}" />
+            <DataGridTextColumn Header="PID" Binding="{Binding Pids}" Width="2*" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </Border>
+
+      <!-- Details panel -->
+      <Border Grid.Column="1" Width="380" Margin="14,0,0,0" Style="{StaticResource Card}" Padding="0"
+              Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+          <Grid Margin="20,18,12,10">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Image Source="{Binding Selected.Icon}" Width="28" Height="28" VerticalAlignment="Top" Margin="0,2,12,0" />
+            <StackPanel Grid.Column="1">
+              <TextBlock Text="{Binding Selected.Name}" Style="{StaticResource SectionTitle}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Style="{StaticResource Hint}">
+                <Run Text="PID " /><Run Text="{Binding Selected.Pid, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding Selected.Status, Mode=OneWay}" />
+              </TextBlock>
+            </StackPanel>
+            <Button Grid.Column="2" Style="{StaticResource IconButton}" Tag="{StaticResource IconClose}" Command="{Binding CloseDetailsCommand}" VerticalAlignment="Top" ToolTip="Закрыть" />
+          </Grid>
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="20,0,20,20">
+              <UniformGrid Columns="3" Margin="0,0,0,12">
+                <StackPanel>
+                  <TextBlock Text="ЦП" Style="{StaticResource CardTitle}" />
+                  <TextBlock Text="{Binding Selected.CpuText}" Style="{StaticResource MidValue}" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Text="ПАМЯТЬ" Style="{StaticResource CardTitle}" />
+                  <TextBlock Text="{Binding Selected.MemoryText}" Style="{StaticResource MidValue}" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Text="GPU" Style="{StaticResource CardTitle}" />
+                  <TextBlock Text="{Binding Selected.GpuText}" Style="{StaticResource MidValue}" />
+                </StackPanel>
+              </UniformGrid>
+
+              <TextBlock Text="Загрузка ЦП" Style="{StaticResource CardTitle}" Margin="0,6,0,4" />
+              <v:ChartPanel DataContext="{Binding DetailCpu}" ShowRange="False" ShowLegend="False" ChartHeight="90" />
+              <TextBlock Text="Память" Style="{StaticResource CardTitle}" Margin="0,10,0,4" />
+              <v:ChartPanel DataContext="{Binding DetailMem}" ShowRange="False" ShowLegend="False" ChartHeight="90" />
+              <TextBlock Text="Диск и GPU" Style="{StaticResource CardTitle}" Margin="0,10,0,4" />
+              <v:ChartPanel DataContext="{Binding DetailIo}" ShowRange="False" ChartHeight="90" />
+
+              <Border Height="1" Background="{StaticResource HairlineBrush}" Margin="0,14" />
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="120" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="Пользователь" Style="{StaticResource KeyText}" />
+                <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Selected.User, Mode=OneWay}" Style="{StaticResource SelectableText}" />
+                <TextBlock Grid.Row="1" Text="Родитель" Style="{StaticResource KeyText}" />
+                <Button Grid.Row="1" Grid.Column="1" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Command="{Binding SelectParentCommand}" Margin="0,4">
+                  <TextBlock><Run Text="PID " /><Run Text="{Binding Selected.ParentPid, Mode=OneWay}" /></TextBlock>
+                </Button>
+                <TextBlock Grid.Row="2" Text="Запущен" Style="{StaticResource KeyText}" />
+                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Selected.StartText, Mode=OneWay}" Style="{StaticResource SelectableText}" />
+                <TextBlock Grid.Row="3" Text="Время ЦП" Style="{StaticResource KeyText}" />
+                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Selected.CpuTimeText, Mode=OneWay}" Style="{StaticResource SelectableText}" />
+                <TextBlock Grid.Row="4" Text="Рабочий набор" Style="{StaticResource KeyText}" />
+                <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Selected.WorkingSetText, Mode=OneWay}" Style="{StaticResource SelectableText}" />
+                <TextBlock Grid.Row="5" Text="Выделено (commit)" Style="{StaticResource KeyText}" />
+                <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Selected.CommitText, Mode=OneWay}" Style="{StaticResource SelectableText}" />
+                <TextBlock Grid.Row="6" Text="Потоки / дескр." Style="{StaticResource KeyText}" />
+                <TextBlock Grid.Row="6" Grid.Column="1" Style="{StaticResource ValText}"><Run Text="{Binding Selected.Threads, Mode=OneWay}" /><Run Text=" / " /><Run Text="{Binding Selected.Handles, Mode=OneWay}" /></TextBlock>
+                <TextBlock Grid.Row="7" Text="Архитектура" Style="{StaticResource KeyText}" />
+                <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding Selected.Arch, Mode=OneWay}" Style="{StaticResource SelectableText}" />
+                <TextBlock Grid.Row="8" Text="Путь" Style="{StaticResource KeyText}" VerticalAlignment="Top" />
+                <TextBox Grid.Row="8" Grid.Column="1" Text="{Binding Selected.Path, Mode=OneWay}" Style="{StaticResource SelectableText}" TextWrapping="Wrap" />
+                <TextBlock Grid.Row="9" Text="Командная строка" Style="{StaticResource KeyText}" VerticalAlignment="Top" />
+                <TextBox Grid.Row="9" Grid.Column="1" Text="{Binding Selected.CommandLine, Mode=OneWay}" Style="{StaticResource SelectableText}" TextWrapping="Wrap" FontFamily="{StaticResource MonoFont}" FontSize="11.5" />
+              </Grid>
+
+              <WrapPanel Margin="0,16,0,0">
+                <Button Style="{StaticResource GhostButton}" Content="Расположение" Command="{Binding OpenLocationCommand}" Margin="0,0,8,8" />
+                <Button Style="{StaticResource GhostButton}" Content="Свойства" Command="{Binding PropertiesCommand}" Margin="0,0,8,8" />
+                <Button Style="{StaticResource GhostButton}" Content="В дереве" Command="{Binding ShowInTreeCommand}" Margin="0,0,8,8" />
+                <Button Style="{StaticResource GhostButton}" Content="Копировать" Command="{Binding CopyCommand}" CommandParameter="all" Margin="0,0,8,8" />
+              </WrapPanel>
+              <TextBlock Text="Критический процесс Windows: NIVORA не позволит его завершить." Style="{StaticResource Hint}" Foreground="{StaticResource IndigoBrush}" Margin="0,6,0,0"
+                         Visibility="{Binding Selected.IsProtected, Converter={StaticResource BoolToVis}}" />
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+    <TextBlock Grid.Row="2" Text="{Binding Summary}" Style="{StaticResource Hint}" Margin="4,10,0,0" TextTrimming="CharacterEllipsis" />
+  </Grid>
+</UserControl>

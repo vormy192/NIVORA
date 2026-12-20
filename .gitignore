@@ -1,0 +1,16 @@
+bin/
+obj/
+publish/
+*.user
+*.suo
+*.cache
+.vs/
+.vscode/
+.idea/
+TestResults/
+*.log
+*.zip
+Thumbs.db
+Desktop.ini
+
+Installer/dist/

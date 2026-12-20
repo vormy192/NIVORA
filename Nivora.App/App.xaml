@@ -1,0 +1,28 @@
+<Application x:Class="Nivora.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:cv="clr-namespace:Nivora.App.Converters"
+             ShutdownMode="OnExplicitShutdown">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Themes/Palette.xaml" />
+        <ResourceDictionary Source="Themes/Icons.xaml" />
+        <ResourceDictionary Source="Styles/Controls.xaml" />
+        <ResourceDictionary Source="Styles/Lists.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <cv:BoolToVisibilityConverter x:Key="BoolToVis" />
+      <cv:BoolToVisibilityConverter x:Key="InvBoolToVis" Invert="True" />
+      <cv:NullToVisibilityConverter x:Key="NullToVis" />
+      <cv:NullToVisibilityConverter x:Key="InvNullToVis" Invert="True" />
+      <cv:CountToVisibilityConverter x:Key="CountToVis" />
+      <cv:CountToVisibilityConverter x:Key="InvCountToVis" Invert="True" />
+      <cv:EnumToBoolConverter x:Key="EnumToBool" />
+      <cv:StatusToBrushConverter x:Key="StatusToBrush" />
+      <cv:StatusToTextConverter x:Key="StatusToText" />
+      <cv:LevelToBrushConverter x:Key="LevelToBrush" />
+      <cv:ResourceKeyConverter x:Key="ResKey" />
+      <cv:InverseBoolConverter x:Key="InvBool" />
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

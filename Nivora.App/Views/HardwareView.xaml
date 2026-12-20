@@ -1,0 +1,337 @@
+<UserControl x:Class="Nivora.App.Views.HardwareView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Nivora.App.Controls"
+             xmlns:cv="clr-namespace:Nivora.App.Converters"
+             xmlns:v="clr-namespace:Nivora.App.Views">
+  <UserControl.Resources>
+    <cv:BytesConverter x:Key="Bytes" />
+    <DataTemplate x:Key="KvRow">
+      <Grid Margin="0,5">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="170" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="{Binding Key}" Style="{StaticResource KeyText}" />
+        <TextBox Grid.Column="1" Text="{Binding Value, Mode=OneWay}" Style="{StaticResource SelectableText}" ToolTip="{Binding Hint}" />
+      </Grid>
+    </DataTemplate>
+    <ItemsPanelTemplate x:Key="TwoCols"><UniformGrid Columns="2" /></ItemsPanelTemplate>
+  </UserControl.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Margin="0,0,0,14">
+      <StackPanel Orientation="Horizontal">
+        <RadioButton Style="{StaticResource Segment}" Content="Процессор" IsChecked="{Binding Section, Converter={StaticResource EnumToBool}, ConverterParameter=Cpu}" />
+        <RadioButton Style="{StaticResource Segment}" Content="Видеокарта" IsChecked="{Binding Section, Converter={StaticResource EnumToBool}, ConverterParameter=Gpu}" />
+        <RadioButton Style="{StaticResource Segment}" Content="Память" IsChecked="{Binding Section, Converter={StaticResource EnumToBool}, ConverterParameter=Memory}" />
+        <RadioButton Style="{StaticResource Segment}" Content="Плата и BIOS" IsChecked="{Binding Section, Converter={StaticResource EnumToBool}, ConverterParameter=Board}" />
+        <RadioButton Style="{StaticResource Segment}" Content="Устройства" IsChecked="{Binding Section, Converter={StaticResource EnumToBool}, ConverterParameter=Devices}" />
+      </StackPanel>
+    </Border>
+
+    <!-- ═════════ CPU ═════════ -->
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0"
+                  Visibility="{Binding Section, Converter={StaticResource EnumToBool}, ConverterParameter=Cpu, Mode=OneWay}" x:Name="CpuPane">
+      <StackPanel Margin="0,0,0,24">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Border Style="{StaticResource Card}" Margin="0,0,7,14">
+            <StackPanel>
+              <TextBlock Text="Характеристики" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
+              <ItemsControl ItemsSource="{Binding CpuInfo}" ItemTemplate="{StaticResource KvRow}" />
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="1" Style="{StaticResource Card}" Margin="7,0,0,14">
+            <StackPanel>
+              <Grid Margin="0,0,0,8">
+                <TextBlock Text="Сейчас" Style="{StaticResource SectionTitle}" />
+                <Border HorizontalAlignment="Right" Style="{StaticResource Banner}" Padding="10,3" Margin="0">
+                  <TextBlock Text="{Binding Throttle}" FontSize="11.5" Foreground="{Binding ThrottleLevel, Converter={StaticResource LevelToBrush}}" />
+                </Border>
+              </Grid>
+              <ItemsControl ItemsSource="{Binding CpuLive}" ItemTemplate="{StaticResource KvRow}" />
+            </StackPanel>
+          </Border>
+        </Grid>
+        <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+          <StackPanel>
+            <TextBlock Text="Потоки — загрузка и эффективная частота" Style="{StaticResource SectionTitle}" Margin="0,0,0,12" />
+            <ItemsControl ItemsSource="{Binding Threads}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Columns="6" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Style="{StaticResource InsetCard}" Margin="4" Padding="10,8">
+                    <StackPanel>
+                      <Grid>
+                        <TextBlock Text="{Binding Label}" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                        <TextBlock Text="{Binding Load, StringFormat={}{0:0}%}" FontSize="12.5" HorizontalAlignment="Right" />
+                      </Grid>
+                      <ProgressBar Style="{StaticResource Meter}" Height="4" Margin="0,7,0,6" Value="{Binding Load, Mode=OneWay}" Foreground="{StaticResource SeriesCpuBrush}" />
+                      <TextBlock Text="{Binding Clock}" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <UniformGrid Columns="3" Margin="-7,0">
+          <Border Style="{StaticResource Card}" Margin="7">
+            <StackPanel>
+              <TextBlock Text="Загрузка" Style="{StaticResource CardTitle}" Margin="0,0,0,6" />
+              <v:ChartPanel DataContext="{Binding CpuLoadChart}" ShowLegend="False" ChartHeight="140" ShowRange="False" />
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}" Margin="7">
+            <StackPanel>
+              <TextBlock Text="Частота" Style="{StaticResource CardTitle}" Margin="0,0,0,6" />
+              <v:ChartPanel DataContext="{Binding CpuClockChart}" ShowLegend="False" ChartHeight="140" ShowRange="False" />
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}" Margin="7">
+            <StackPanel>
+              <TextBlock Text="Температура" Style="{StaticResource CardTitle}" Margin="0,0,0,6" />
+              <v:ChartPanel DataContext="{Binding CpuTempChart}" ShowLegend="False" ChartHeight="140" ShowRange="False" EmptyText="Нужны права администратора и драйвер PawnIO" />
+            </StackPanel>
+          </Border>
+        </UniformGrid>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- ═════════ GPU ═════════ -->
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0"
+                  Visibility="{Binding Section, Converter={StaticResource EnumToBool}, ConverterParameter=Gpu, Mode=OneWay}">
+      <StackPanel Margin="0,0,0,24">
+        <ItemsControl ItemsSource="{Binding Gpus}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Margin="0,0,0,14">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <Border Style="{StaticResource Card}" Margin="0,0,7,0">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Name}" Style="{StaticResource SectionTitle}" Margin="0,0,0,12" />
+                      <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="100" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Width="88" Height="88" HorizontalAlignment="Left">
+                          <c:RingGauge Value="{Binding Load}" Thickness="7" Stroke="{StaticResource SeriesGpuBrush}" />
+                          <TextBlock Text="{Binding LoadText}" FontFamily="{StaticResource DisplayFont}" FontSize="20" FontWeight="Light" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                          <TextBlock Text="ВИДЕОПАМЯТЬ" Style="{StaticResource CardTitle}" />
+                          <TextBlock Text="{Binding Vram}" FontSize="15" Margin="0,4,0,8" />
+                          <ProgressBar Style="{StaticResource Meter}" Value="{Binding VramPercent, Mode=OneWay, TargetNullValue=0}" Foreground="{StaticResource SeriesVramBrush}" />
+                        </StackPanel>
+                      </Grid>
+                      <ItemsControl ItemsSource="{Binding Info}" ItemTemplate="{StaticResource KvRow}" />
+                    </StackPanel>
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="7,0,0,0">
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                      <StackPanel>
+                        <TextBlock Text="Датчики" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
+                        <ItemsControl ItemsSource="{Binding Live}" ItemTemplate="{StaticResource KvRow}" />
+                      </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                      <StackPanel>
+                        <TextBlock Text="Движки GPU" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
+                        <ItemsControl ItemsSource="{Binding Engines}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                              <Grid Margin="0,4">
+                                <Grid.ColumnDefinitions>
+                                  <ColumnDefinition Width="130" />
+                                  <ColumnDefinition Width="*" />
+                                  <ColumnDefinition Width="56" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                <ProgressBar Grid.Column="1" Style="{StaticResource Meter}" Height="4" VerticalAlignment="Center" Value="{Binding Load, Mode=OneWay}" Foreground="{StaticResource SeriesGpuBrush}" />
+                                <TextBlock Grid.Column="2" Text="{Binding LoadText}" FontSize="12" TextAlignment="Right" />
+                              </Grid>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="Нет активности движков" Style="{StaticResource Hint}" Visibility="{Binding Engines.Count, Converter={StaticResource InvCountToVis}}" />
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <UniformGrid Columns="3" Margin="-7,0">
+          <Border Style="{StaticResource Card}" Margin="7">
+            <StackPanel>
+              <TextBlock Text="Загрузка и видеопамять" Style="{StaticResource CardTitle}" Margin="0,0,0,6" />
+              <v:ChartPanel DataContext="{Binding GpuChart}" ChartHeight="140" ShowRange="False" />
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}" Margin="7">
+            <StackPanel>
+              <TextBlock Text="Температура" Style="{StaticResource CardTitle}" Margin="0,0,0,6" />
+              <v:ChartPanel DataContext="{Binding GpuTempChart}" ShowLegend="False" ChartHeight="140" ShowRange="False" />
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}" Margin="7">
+            <StackPanel>
+              <TextBlock Text="Частота ядра" Style="{StaticResource CardTitle}" Margin="0,0,0,6" />
+              <v:ChartPanel DataContext="{Binding GpuClockChart}" ShowLegend="False" ChartHeight="140" ShowRange="False" />
+            </StackPanel>
+          </Border>
+        </UniformGrid>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- ═════════ Memory ═════════ -->
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0"
+                  Visibility="{Binding Section, Converter={StaticResource EnumToBool}, ConverterParameter=Memory, Mode=OneWay}">
+      <StackPanel Margin="0,0,0,24">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="1.3*" />
+          </Grid.ColumnDefinitions>
+          <Border Style="{StaticResource Card}" Margin="0,0,7,14">
+            <StackPanel>
+              <TextBlock Text="Использование" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
+              <ItemsControl ItemsSource="{Binding MemoryLive}" ItemTemplate="{StaticResource KvRow}" />
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="1" Style="{StaticResource Card}" Margin="7,0,0,14">
+            <StackPanel>
+              <TextBlock Text="Загрузка памяти" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
+              <v:ChartPanel DataContext="{Binding RamChart}" ChartHeight="200" />
+            </StackPanel>
+          </Border>
+        </Grid>
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Text="Модули памяти" Style="{StaticResource SectionTitle}" Margin="0,0,0,10" />
+            <ItemsControl ItemsSource="{Binding Modules}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Style="{StaticResource InsetCard}" Margin="0,0,10,10">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Slot}" Style="{StaticResource CardTitle}" />
+                      <TextBlock FontSize="15" Margin="0,4,0,6">
+                        <Run Text="{Binding Manufacturer, Mode=OneWay}" /><Run Text=" " /><Run Text="{Binding PartNumber, Mode=OneWay}" Foreground="{StaticResource CharcoalBrush}" />
+                      </TextBlock>
+                      <TextBlock Style="{StaticResource Hint}">
+                        <Run Text="{Binding CapacityBytes, Mode=OneWay, Converter={StaticResource Bytes}}" /><Run Text=" · " /><Run Text="{Binding MemoryType, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding SpeedMts, Mode=OneWay}" /><Run Text=" МТ/с (работает на " /><Run Text="{Binding ConfiguredSpeedMts, Mode=OneWay}" /><Run Text=") · " /><Run Text="{Binding FormFactor, Mode=OneWay}" />
+                      </TextBlock>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="Windows не сообщила сведения о модулях." Style="{StaticResource Hint}" Visibility="{Binding Modules.Count, Converter={StaticResource InvCountToVis}}" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- ═════════ Board ═════════ -->
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0"
+                  Visibility="{Binding Section, Converter={StaticResource EnumToBool}, ConverterParameter=Board, Mode=OneWay}">
+      <StackPanel Margin="0,0,0,24">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Border Style="{StaticResource Card}" Margin="0,0,7,14">
+            <StackPanel>
+              <TextBlock Text="Материнская плата и BIOS" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
+              <ItemsControl ItemsSource="{Binding BoardInfo}" ItemTemplate="{StaticResource KvRow}" />
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="1" Style="{StaticResource Card}" Margin="7,0,0,14">
+            <StackPanel>
+              <TextBlock Text="Система" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
+              <ItemsControl ItemsSource="{Binding SystemInfo}" ItemTemplate="{StaticResource KvRow}" />
+            </StackPanel>
+          </Border>
+        </Grid>
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Text="Датчики платы — VRM, напряжения, вентиляторы" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
+            <Border Style="{StaticResource Banner}" Visibility="{Binding HasBoardSensors, Converter={StaticResource InvBoolToVis}}">
+              <TextBlock Text="{Binding BoardSensorsHint}" Style="{StaticResource Body}" />
+            </Border>
+            <ItemsControl ItemsSource="{Binding BoardSensors}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid Margin="0,4,18,4">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Name}" Style="{StaticResource KeyText}" />
+                    <TextBlock Grid.Column="1" FontSize="12.5">
+                      <Run Text="{Binding Value, Mode=OneWay, StringFormat={}{0:0.###}}" /><Run Text=" " /><Run Text="{Binding Unit, Mode=OneWay}" Foreground="{StaticResource MutedBrush}" />
+                    </TextBlock>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- ═════════ Devices ═════════ -->
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0"
+                  Visibility="{Binding Section, Converter={StaticResource EnumToBool}, ConverterParameter=Devices, Mode=OneWay}">
+      <ItemsControl ItemsSource="{Binding DeviceGroups}" Margin="0,0,0,24">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="18,6">
+              <Expander Style="{StaticResource SoftExpander}" Header="{Binding Header}">
+                <ItemsControl ItemsSource="{Binding Devices}" Margin="0,4,0,10">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid Margin="0,5">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="220" />
+                          <ColumnDefinition Width="110" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Text="{Binding Name, Mode=OneWay}" Style="{StaticResource SelectableText}" ToolTip="{Binding DeviceId}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Manufacturer}" Style="{StaticResource Hint}" TextTrimming="CharacterEllipsis" Margin="10,0" />
+                        <TextBlock Grid.Column="2" Text="{Binding Status}" FontSize="12" TextAlignment="Right" Foreground="{StaticResource CharcoalBrush}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Expander>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </Grid>
+</UserControl>
