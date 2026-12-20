@@ -7,7 +7,7 @@
 <p align="center">Бесплатный мониторинг Windows на русском языке: железо, датчики, процессы, накопители и сеть — в чистом интерфейсе с настроением японского сада.</p>
 
 <p align="center">
-  <a href="https://github.com/vormy192/NIVORA/releases/latest/download/NIVORA-Setup-1.0.0.exe"><img src="https://img.shields.io/badge/DOWNLOAD-FREE-3E7C68?style=for-the-badge" alt="Скачать NIVORA бесплатно"></a>
+  <a href="https://github.com/vormy192/NIVORA/releases/latest/download/NIVORA-Setup-1.0.0.exe"><img src="https://img.shields.io/badge/%D0%A1%D0%9A%D0%90%D0%A7%D0%90%D0%A2%D0%AC-%D0%91%D0%95%D0%A1%D0%9F%D0%9B%D0%90%D0%A2%D0%9D%D0%9E-3E7C68?style=for-the-badge" alt="Скачать NIVORA бесплатно"></a>
   <a href="https://github.com/vormy192/NIVORA/releases/latest"><img src="https://img.shields.io/badge/ВЕРСИЯ-1.0.0-CB6478?style=for-the-badge" alt="Версия 1.0.0"></a>
 </p>
 <p align="center">
